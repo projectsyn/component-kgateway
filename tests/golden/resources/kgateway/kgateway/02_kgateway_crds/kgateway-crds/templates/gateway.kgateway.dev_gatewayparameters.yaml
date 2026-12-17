@@ -71,6 +71,7 @@ spec:
                             If you are using an HPA, make sure to not explicitly define this.
                             K8s reference: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#replicas
                           format: int32
+                          maximum: 2147483647
                           minimum: 0
                           type: integer
                         strategy:
@@ -109,6 +110,8 @@ spec:
                                     130% of desired pods. Once old pods have been killed,
                                     new ReplicaSet can be scaled up further, ensuring that total number of pods running
                                     at any time during the update is at most 130% of desired pods.
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   x-kubernetes-int-or-string: true
                                 maxUnavailable:
                                   anyOf:
@@ -125,6 +128,8 @@ spec:
                                     can be scaled down further, followed by scaling up the new ReplicaSet, ensuring
                                     that the total number of pods available at all times during the update is at
                                     least 70% of desired pods.
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   x-kubernetes-int-or-string: true
                               type: object
                             type:
@@ -260,6 +265,7 @@ spec:
                                     Defaults to 100 if not specified. Set to 0 to disable this limit.
                                     See https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/network/dns_resolver/cares/v3/cares_dns_resolver.proto#extensions-network-dns-resolver-cares-v3-caresdnsresolverconfig
                                   format: int32
+                                  maximum: 2147483647
                                   minimum: 0
                                   type: integer
                               type: object
@@ -306,6 +312,16 @@ spec:
                                 https://www.envoyproxy.io/docs/envoy/latest/start/quick-start/run-envoy#debugging-envoy
                                 for more information.
                               type: string
+                            maxDownstreamConnections:
+                              description: |-
+                                MaxDownstreamConnections caps active downstream connections across all listeners. Unset by default (no limit).
+                                This is bootstrap configuration, so changing it restarts the proxy.
+
+                                Must be at most 9007199254740991 (2^53-1).
+                              format: int64
+                              maximum: 9007199254740991
+                              minimum: 1
+                              type: integer
                           type: object
                         env:
                           description: The container environment variables.
@@ -760,6 +776,8 @@ spec:
                                 PodSecurityContext, the value specified in SecurityContext takes precedence.
                                 Note that this field cannot be set when spec.os.name is windows.
                               format: int64
+                              maximum: 9223372036854774784
+                              minimum: -9223372036854774784
                               type: integer
                             runAsNonRoot:
                               description: |-
@@ -778,6 +796,8 @@ spec:
                                 PodSecurityContext, the value specified in SecurityContext takes precedence.
                                 Note that this field cannot be set when spec.os.name is windows.
                               format: int64
+                              maximum: 9223372036854774784
+                              minimum: -9223372036854774784
                               type: integer
                             seLinuxOptions:
                               description: |-
@@ -1314,6 +1334,8 @@ spec:
                                               Name or number of the port to access on the container.
                                               Number must be in the range 1 to 65535.
                                               Name must be an IANA_SVC_NAME.
+                                            maximum: 2147483647
+                                            minimum: -2147483648
                                             x-kubernetes-int-or-string: true
                                           protocol:
                                             description: |-
@@ -1336,6 +1358,8 @@ spec:
                                             description: Seconds is the number of
                                               seconds to sleep.
                                             format: int64
+                                            maximum: 9223372036854774784
+                                            minimum: -9223372036854774784
                                             type: integer
                                         required:
                                           - seconds
@@ -1358,6 +1382,8 @@ spec:
                                               Number or name of the port to access on the container.
                                               Number must be in the range 1 to 65535.
                                               Name must be an IANA_SVC_NAME.
+                                            maximum: 2147483647
+                                            minimum: -2147483648
                                             x-kubernetes-int-or-string: true
                                         required:
                                           - port
@@ -1433,6 +1459,8 @@ spec:
                                               Name or number of the port to access on the container.
                                               Number must be in the range 1 to 65535.
                                               Name must be an IANA_SVC_NAME.
+                                            maximum: 2147483647
+                                            minimum: -2147483648
                                             x-kubernetes-int-or-string: true
                                           protocol:
                                             description: |-
@@ -1455,6 +1483,8 @@ spec:
                                             description: Seconds is the number of
                                               seconds to sleep.
                                             format: int64
+                                            maximum: 9223372036854774784
+                                            minimum: -9223372036854774784
                                             type: integer
                                         required:
                                           - seconds
@@ -1477,6 +1507,8 @@ spec:
                                               Number or name of the port to access on the container.
                                               Number must be in the range 1 to 65535.
                                               Name must be an IANA_SVC_NAME.
+                                            maximum: 2147483647
+                                            minimum: -2147483648
                                             x-kubernetes-int-or-string: true
                                         required:
                                           - port
@@ -1517,6 +1549,8 @@ spec:
                                       Minimum consecutive failures for the probe to be considered failed after having succeeded.
                                       Defaults to 3. Minimum value is 1.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   grpc:
                                     description: GRPC specifies a GRPC HealthCheckRequest.
@@ -1532,6 +1566,8 @@ spec:
                                         description: Port number of the gRPC service.
                                           Number must be in the range 1 to 65535.
                                         format: int32
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         type: integer
                                       service:
                                         default: ''
@@ -1585,6 +1621,8 @@ spec:
                                           Name or number of the port to access on the container.
                                           Number must be in the range 1 to 65535.
                                           Name must be an IANA_SVC_NAME.
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         x-kubernetes-int-or-string: true
                                       protocol:
                                         description: |-
@@ -1604,18 +1642,24 @@ spec:
                                       Number of seconds after the container has started before liveness probes are initiated.
                                       More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   periodSeconds:
                                     description: |-
                                       How often (in seconds) to perform the probe.
                                       Default to 10 seconds. Minimum value is 1.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   successThreshold:
                                     description: |-
                                       Minimum consecutive successes for the probe to be considered successful after having failed.
                                       Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   tcpSocket:
                                     description: TCPSocket specifies a connection
@@ -1633,6 +1677,8 @@ spec:
                                           Number or name of the port to access on the container.
                                           Number must be in the range 1 to 65535.
                                           Name must be an IANA_SVC_NAME.
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         x-kubernetes-int-or-string: true
                                     required:
                                       - port
@@ -1650,6 +1696,8 @@ spec:
                                       This is a beta field and requires enabling ProbeTerminationGracePeriod feature gate.
                                       Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.
                                     format: int64
+                                    maximum: 9223372036854774784
+                                    minimum: -9223372036854774784
                                     type: integer
                                   timeoutSeconds:
                                     description: |-
@@ -1657,6 +1705,8 @@ spec:
                                       Defaults to 1 second. Minimum value is 1.
                                       More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                 type: object
                               name:
@@ -1683,6 +1733,8 @@ spec:
                                         Number of port to expose on the pod's IP address.
                                         This must be a valid port number, 0 < x < 65536.
                                       format: int32
+                                      maximum: 2147483647
+                                      minimum: -2147483648
                                       type: integer
                                     hostIP:
                                       description: What host IP to bind the external
@@ -1695,6 +1747,8 @@ spec:
                                         If HostNetwork is specified, this must match ContainerPort.
                                         Most containers do not need this.
                                       format: int32
+                                      maximum: 2147483647
+                                      minimum: -2147483648
                                       type: integer
                                     name:
                                       description: |-
@@ -1744,6 +1798,8 @@ spec:
                                       Minimum consecutive failures for the probe to be considered failed after having succeeded.
                                       Defaults to 3. Minimum value is 1.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   grpc:
                                     description: GRPC specifies a GRPC HealthCheckRequest.
@@ -1759,6 +1815,8 @@ spec:
                                         description: Port number of the gRPC service.
                                           Number must be in the range 1 to 65535.
                                         format: int32
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         type: integer
                                       service:
                                         default: ''
@@ -1812,6 +1870,8 @@ spec:
                                           Name or number of the port to access on the container.
                                           Number must be in the range 1 to 65535.
                                           Name must be an IANA_SVC_NAME.
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         x-kubernetes-int-or-string: true
                                       protocol:
                                         description: |-
@@ -1831,18 +1891,24 @@ spec:
                                       Number of seconds after the container has started before liveness probes are initiated.
                                       More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   periodSeconds:
                                     description: |-
                                       How often (in seconds) to perform the probe.
                                       Default to 10 seconds. Minimum value is 1.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   successThreshold:
                                     description: |-
                                       Minimum consecutive successes for the probe to be considered successful after having failed.
                                       Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   tcpSocket:
                                     description: TCPSocket specifies a connection
@@ -1860,6 +1926,8 @@ spec:
                                           Number or name of the port to access on the container.
                                           Number must be in the range 1 to 65535.
                                           Name must be an IANA_SVC_NAME.
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         x-kubernetes-int-or-string: true
                                     required:
                                       - port
@@ -1877,6 +1945,8 @@ spec:
                                       This is a beta field and requires enabling ProbeTerminationGracePeriod feature gate.
                                       Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.
                                     format: int64
+                                    maximum: 9223372036854774784
+                                    minimum: -9223372036854774784
                                     type: integer
                                   timeoutSeconds:
                                     description: |-
@@ -1884,6 +1954,8 @@ spec:
                                       Defaults to 1 second. Minimum value is 1.
                                       More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                 type: object
                               resizePolicy:
@@ -2033,6 +2105,8 @@ spec:
                                             At most 255 elements are allowed.
                                           items:
                                             format: int32
+                                            maximum: 2147483647
+                                            minimum: -2147483648
                                             type: integer
                                           type: array
                                           x-kubernetes-list-type: set
@@ -2135,6 +2209,8 @@ spec:
                                       PodSecurityContext, the value specified in SecurityContext takes precedence.
                                       Note that this field cannot be set when spec.os.name is windows.
                                     format: int64
+                                    maximum: 9223372036854774784
+                                    minimum: -9223372036854774784
                                     type: integer
                                   runAsNonRoot:
                                     description: |-
@@ -2153,6 +2229,8 @@ spec:
                                       PodSecurityContext, the value specified in SecurityContext takes precedence.
                                       Note that this field cannot be set when spec.os.name is windows.
                                     format: int64
+                                    maximum: 9223372036854774784
+                                    minimum: -9223372036854774784
                                     type: integer
                                   seLinuxOptions:
                                     description: |-
@@ -2269,6 +2347,8 @@ spec:
                                       Minimum consecutive failures for the probe to be considered failed after having succeeded.
                                       Defaults to 3. Minimum value is 1.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   grpc:
                                     description: GRPC specifies a GRPC HealthCheckRequest.
@@ -2284,6 +2364,8 @@ spec:
                                         description: Port number of the gRPC service.
                                           Number must be in the range 1 to 65535.
                                         format: int32
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         type: integer
                                       service:
                                         default: ''
@@ -2337,6 +2419,8 @@ spec:
                                           Name or number of the port to access on the container.
                                           Number must be in the range 1 to 65535.
                                           Name must be an IANA_SVC_NAME.
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         x-kubernetes-int-or-string: true
                                       protocol:
                                         description: |-
@@ -2356,18 +2440,24 @@ spec:
                                       Number of seconds after the container has started before liveness probes are initiated.
                                       More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   periodSeconds:
                                     description: |-
                                       How often (in seconds) to perform the probe.
                                       Default to 10 seconds. Minimum value is 1.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   successThreshold:
                                     description: |-
                                       Minimum consecutive successes for the probe to be considered successful after having failed.
                                       Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   tcpSocket:
                                     description: TCPSocket specifies a connection
@@ -2385,6 +2475,8 @@ spec:
                                           Number or name of the port to access on the container.
                                           Number must be in the range 1 to 65535.
                                           Name must be an IANA_SVC_NAME.
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         x-kubernetes-int-or-string: true
                                     required:
                                       - port
@@ -2402,6 +2494,8 @@ spec:
                                       This is a beta field and requires enabling ProbeTerminationGracePeriod feature gate.
                                       Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.
                                     format: int64
+                                    maximum: 9223372036854774784
+                                    minimum: -9223372036854774784
                                     type: integer
                                   timeoutSeconds:
                                     description: |-
@@ -2409,6 +2503,8 @@ spec:
                                       Defaults to 1 second. Minimum value is 1.
                                       More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                 type: object
                               stdin:
@@ -2785,6 +2881,8 @@ spec:
                                     PodSecurityContext, the value specified in SecurityContext takes precedence.
                                     Note that this field cannot be set when spec.os.name is windows.
                                   format: int64
+                                  maximum: 9223372036854774784
+                                  minimum: -9223372036854774784
                                   type: integer
                                 runAsNonRoot:
                                   description: |-
@@ -2803,6 +2901,8 @@ spec:
                                     PodSecurityContext, the value specified in SecurityContext takes precedence.
                                     Note that this field cannot be set when spec.os.name is windows.
                                   format: int64
+                                  maximum: 9223372036854774784
+                                  minimum: -9223372036854774784
                                   type: integer
                                 seLinuxOptions:
                                   description: |-
@@ -3106,6 +3206,8 @@ spec:
                                           the corresponding nodeSelectorTerm, in the
                                           range 1-100.
                                         format: int32
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         type: integer
                                     required:
                                       - preference
@@ -3389,6 +3491,8 @@ spec:
                                           weight associated with matching the corresponding podAffinityTerm,
                                           in the range 1-100.
                                         format: int32
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         type: integer
                                     required:
                                       - podAffinityTerm
@@ -3749,6 +3853,8 @@ spec:
                                           weight associated with matching the corresponding podAffinityTerm,
                                           in the range 1-100.
                                         format: int32
+                                        maximum: 2147483647
+                                        minimum: -2147483648
                                         type: integer
                                     required:
                                       - podAffinityTerm
@@ -3973,6 +4079,8 @@ spec:
                                       Examples: For volume /dev/sda1, you specify the partition as "1".
                                       Similarly, the volume partition for /dev/sda is "0" (or you can leave the property empty).
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   readOnly:
                                     description: |-
@@ -4163,6 +4271,8 @@ spec:
                                       This might be in conflict with other options that affect the file
                                       mode, like fsGroup, and the result can be other mode bits set.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   defaultUser:
                                     description: |-
@@ -4170,6 +4280,8 @@ spec:
                                       The defaultUser field is only used as a fallback when the item-level user field is unset.
                                       (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                     format: int64
+                                    maximum: 9223372036854774784
+                                    minimum: -9223372036854774784
                                     type: integer
                                   items:
                                     description: |-
@@ -4196,6 +4308,8 @@ spec:
                                             This might be in conflict with other options that affect the file
                                             mode, like fsGroup, and the result can be other mode bits set.
                                           format: int32
+                                          maximum: 2147483647
+                                          minimum: -2147483648
                                           type: integer
                                         path:
                                           description: |-
@@ -4210,6 +4324,8 @@ spec:
                                             If specified, the item-level user field takes precedence over defaultUser.
                                             (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                           format: int64
+                                          maximum: 9223372036854774784
+                                          minimum: -9223372036854774784
                                           type: integer
                                       required:
                                         - key
@@ -4297,6 +4413,8 @@ spec:
                                       This might be in conflict with other options that affect the file
                                       mode, like fsGroup, and the result can be other mode bits set.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   defaultUser:
                                     description: |-
@@ -4304,6 +4422,8 @@ spec:
                                       The defaultUser field is only used as a fallback when the item-level user field is unset.
                                       (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                     format: int64
+                                    maximum: 9223372036854774784
+                                    minimum: -9223372036854774784
                                     type: integer
                                   items:
                                     description: Items is a list of downward API volume
@@ -4340,6 +4460,8 @@ spec:
                                             This might be in conflict with other options that affect the file
                                             mode, like fsGroup, and the result can be other mode bits set.
                                           format: int32
+                                          maximum: 2147483647
+                                          minimum: -2147483648
                                           type: integer
                                         path:
                                           description: 'Required: Path is  the relative
@@ -4381,6 +4503,8 @@ spec:
                                             If specified, the item-level user field takes precedence over defaultUser.
                                             (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                           format: int64
+                                          maximum: 9223372036854774784
+                                          minimum: -9223372036854774784
                                           type: integer
                                       required:
                                         - path
@@ -4411,6 +4535,8 @@ spec:
                                       This field has no effect on Windows.
                                       This field is alpha and requires EmptyDirVolumeMode featuregate to be enabled.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   sizeLimit:
                                     anyOf:
@@ -4706,6 +4832,8 @@ spec:
                                   lun:
                                     description: 'lun is Optional: FC target lun number'
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   readOnly:
                                     description: |-
@@ -4815,6 +4943,8 @@ spec:
                                       Similarly, the volume partition for /dev/sda is "0" (or you can leave the property empty).
                                       More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   pdName:
                                     description: |-
@@ -4976,6 +5106,8 @@ spec:
                                   lun:
                                     description: lun represents iSCSI Target Lun number.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   portals:
                                     description: |-
@@ -5120,6 +5252,8 @@ spec:
                                       This might be in conflict with other options that affect the file
                                       mode, like fsGroup, and the result can be other mode bits set.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   defaultUser:
                                     description: |-
@@ -5127,6 +5261,8 @@ spec:
                                       The defaultUser field is only used as a fallback when the item-level user field is unset.
                                       (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                     format: int64
+                                    maximum: 9223372036854774784
+                                    minimum: -9223372036854774784
                                     type: integer
                                   sources:
                                     description: |-
@@ -5234,6 +5370,8 @@ spec:
                                                 If specified, the item-level user field takes precedence over defaultUser.
                                                 (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                               format: int64
+                                              maximum: 9223372036854774784
+                                              minimum: -9223372036854774784
                                               type: integer
                                           required:
                                             - path
@@ -5268,6 +5406,8 @@ spec:
                                                       This might be in conflict with other options that affect the file
                                                       mode, like fsGroup, and the result can be other mode bits set.
                                                     format: int32
+                                                    maximum: 2147483647
+                                                    minimum: -2147483648
                                                     type: integer
                                                   path:
                                                     description: |-
@@ -5282,6 +5422,8 @@ spec:
                                                       If specified, the item-level user field takes precedence over defaultUser.
                                                       (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                                     format: int64
+                                                    maximum: 9223372036854774784
+                                                    minimum: -9223372036854774784
                                                     type: integer
                                                 required:
                                                   - key
@@ -5347,6 +5489,8 @@ spec:
                                                       This might be in conflict with other options that affect the file
                                                       mode, like fsGroup, and the result can be other mode bits set.
                                                     format: int32
+                                                    maximum: 2147483647
+                                                    minimum: -2147483648
                                                     type: integer
                                                   path:
                                                     description: 'Required: Path is  the
@@ -5390,6 +5534,8 @@ spec:
                                                       If specified, the item-level user field takes precedence over defaultUser.
                                                       (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                                     format: int64
+                                                    maximum: 9223372036854774784
+                                                    minimum: -9223372036854774784
                                                     type: integer
                                                 required:
                                                   - path
@@ -5493,6 +5639,8 @@ spec:
                                                 `kubernetes.io` signers will never issue certificates with a lifetime
                                                 longer than 24 hours.
                                               format: int32
+                                              maximum: 2147483647
+                                              minimum: -2147483648
                                               type: integer
                                             signerName:
                                               description: Kubelet's generated CSRs
@@ -5504,6 +5652,8 @@ spec:
                                                 If specified, the item-level user field takes precedence over defaultUser.
                                                 (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                               format: int64
+                                              maximum: 9223372036854774784
+                                              minimum: -9223372036854774784
                                               type: integer
                                             userAnnotations:
                                               additionalProperties:
@@ -5557,6 +5707,8 @@ spec:
                                                       This might be in conflict with other options that affect the file
                                                       mode, like fsGroup, and the result can be other mode bits set.
                                                     format: int32
+                                                    maximum: 2147483647
+                                                    minimum: -2147483648
                                                     type: integer
                                                   path:
                                                     description: |-
@@ -5571,6 +5723,8 @@ spec:
                                                       If specified, the item-level user field takes precedence over defaultUser.
                                                       (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                                     format: int64
+                                                    maximum: 9223372036854774784
+                                                    minimum: -9223372036854774784
                                                     type: integer
                                                 required:
                                                   - key
@@ -5615,6 +5769,8 @@ spec:
                                                 its time to live or if the token is older than 24 hours.Defaults to 1 hour
                                                 and must be at least 10 minutes.
                                               format: int64
+                                              maximum: 9223372036854774784
+                                              minimum: -9223372036854774784
                                               type: integer
                                             path:
                                               description: |-
@@ -5627,6 +5783,8 @@ spec:
                                                 If specified, the item-level user field takes precedence over defaultUser.
                                                 (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                               format: int64
+                                              maximum: 9223372036854774784
+                                              minimum: -9223372036854774784
                                               type: integer
                                           required:
                                             - path
@@ -5834,6 +5992,8 @@ spec:
                                       This might be in conflict with other options that affect the file
                                       mode, like fsGroup, and the result can be other mode bits set.
                                     format: int32
+                                    maximum: 2147483647
+                                    minimum: -2147483648
                                     type: integer
                                   defaultUser:
                                     description: |-
@@ -5841,6 +6001,8 @@ spec:
                                       The defaultUser field is only used as a fallback when the item-level user field is unset.
                                       (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                     format: int64
+                                    maximum: 9223372036854774784
+                                    minimum: -9223372036854774784
                                     type: integer
                                   items:
                                     description: |-
@@ -5867,6 +6029,8 @@ spec:
                                             This might be in conflict with other options that affect the file
                                             mode, like fsGroup, and the result can be other mode bits set.
                                           format: int32
+                                          maximum: 2147483647
+                                          minimum: -2147483648
                                           type: integer
                                         path:
                                           description: |-
@@ -5881,6 +6045,8 @@ spec:
                                             If specified, the item-level user field takes precedence over defaultUser.
                                             (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
                                           format: int64
+                                          maximum: 9223372036854774784
+                                          minimum: -9223372036854774784
                                           type: integer
                                       required:
                                         - key
@@ -6049,6 +6215,8 @@ spec:
                                 Minimum consecutive failures for the probe to be considered failed after having succeeded.
                                 Defaults to 3. Minimum value is 1.
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             grpc:
                               description: GRPC specifies a GRPC HealthCheckRequest.
@@ -6064,6 +6232,8 @@ spec:
                                   description: Port number of the gRPC service. Number
                                     must be in the range 1 to 65535.
                                   format: int32
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   type: integer
                                 service:
                                   default: ''
@@ -6117,6 +6287,8 @@ spec:
                                     Name or number of the port to access on the container.
                                     Number must be in the range 1 to 65535.
                                     Name must be an IANA_SVC_NAME.
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   x-kubernetes-int-or-string: true
                                 protocol:
                                   description: |-
@@ -6136,18 +6308,24 @@ spec:
                                 Number of seconds after the container has started before liveness probes are initiated.
                                 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             periodSeconds:
                               description: |-
                                 How often (in seconds) to perform the probe.
                                 Default to 10 seconds. Minimum value is 1.
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             successThreshold:
                               description: |-
                                 Minimum consecutive successes for the probe to be considered successful after having failed.
                                 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             tcpSocket:
                               description: TCPSocket specifies a connection to a TCP
@@ -6165,6 +6343,8 @@ spec:
                                     Number or name of the port to access on the container.
                                     Number must be in the range 1 to 65535.
                                     Name must be an IANA_SVC_NAME.
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   x-kubernetes-int-or-string: true
                               required:
                                 - port
@@ -6182,6 +6362,8 @@ spec:
                                 This is a beta field and requires enabling ProbeTerminationGracePeriod feature gate.
                                 Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.
                               format: int64
+                              maximum: 9223372036854774784
+                              minimum: -9223372036854774784
                               type: integer
                             timeoutSeconds:
                               description: |-
@@ -6189,6 +6371,8 @@ spec:
                                 Defaults to 1 second. Minimum value is 1.
                                 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                           type: object
                         nodeSelector:
@@ -6233,6 +6417,8 @@ spec:
                                 Minimum consecutive failures for the probe to be considered failed after having succeeded.
                                 Defaults to 3. Minimum value is 1.
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             grpc:
                               description: GRPC specifies a GRPC HealthCheckRequest.
@@ -6248,6 +6434,8 @@ spec:
                                   description: Port number of the gRPC service. Number
                                     must be in the range 1 to 65535.
                                   format: int32
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   type: integer
                                 service:
                                   default: ''
@@ -6301,6 +6489,8 @@ spec:
                                     Name or number of the port to access on the container.
                                     Number must be in the range 1 to 65535.
                                     Name must be an IANA_SVC_NAME.
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   x-kubernetes-int-or-string: true
                                 protocol:
                                   description: |-
@@ -6320,18 +6510,24 @@ spec:
                                 Number of seconds after the container has started before liveness probes are initiated.
                                 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             periodSeconds:
                               description: |-
                                 How often (in seconds) to perform the probe.
                                 Default to 10 seconds. Minimum value is 1.
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             successThreshold:
                               description: |-
                                 Minimum consecutive successes for the probe to be considered successful after having failed.
                                 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             tcpSocket:
                               description: TCPSocket specifies a connection to a TCP
@@ -6349,6 +6545,8 @@ spec:
                                     Number or name of the port to access on the container.
                                     Number must be in the range 1 to 65535.
                                     Name must be an IANA_SVC_NAME.
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   x-kubernetes-int-or-string: true
                               required:
                                 - port
@@ -6366,6 +6564,8 @@ spec:
                                 This is a beta field and requires enabling ProbeTerminationGracePeriod feature gate.
                                 Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.
                               format: int64
+                              maximum: 9223372036854774784
+                              minimum: -9223372036854774784
                               type: integer
                             timeoutSeconds:
                               description: |-
@@ -6373,6 +6573,8 @@ spec:
                                 Defaults to 1 second. Minimum value is 1.
                                 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                           type: object
                         securityContext:
@@ -6417,6 +6619,8 @@ spec:
                                 If unset, the Kubelet will not modify the ownership and permissions of any volume.
                                 Note that this field cannot be set when spec.os.name is windows.
                               format: int64
+                              maximum: 9223372036854774784
+                              minimum: -9223372036854774784
                               type: integer
                             fsGroupChangePolicy:
                               description: |-
@@ -6437,6 +6641,8 @@ spec:
                                 for that container.
                                 Note that this field cannot be set when spec.os.name is windows.
                               format: int64
+                              maximum: 9223372036854774784
+                              minimum: -9223372036854774784
                               type: integer
                             runAsNonRoot:
                               description: |-
@@ -6456,6 +6662,8 @@ spec:
                                 for that container.
                                 Note that this field cannot be set when spec.os.name is windows.
                               format: int64
+                              maximum: 9223372036854774784
+                              minimum: -9223372036854774784
                               type: integer
                             seLinuxChangePolicy:
                               description: |-
@@ -6543,6 +6751,8 @@ spec:
                                 Note that this field cannot be set when spec.os.name is windows.
                               items:
                                 format: int64
+                                maximum: 9223372036854774784
+                                minimum: -9223372036854774784
                                 type: integer
                               type: array
                               x-kubernetes-list-type: atomic
@@ -6636,6 +6846,8 @@ spec:
                                 Minimum consecutive failures for the probe to be considered failed after having succeeded.
                                 Defaults to 3. Minimum value is 1.
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             grpc:
                               description: GRPC specifies a GRPC HealthCheckRequest.
@@ -6651,6 +6863,8 @@ spec:
                                   description: Port number of the gRPC service. Number
                                     must be in the range 1 to 65535.
                                   format: int32
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   type: integer
                                 service:
                                   default: ''
@@ -6704,6 +6918,8 @@ spec:
                                     Name or number of the port to access on the container.
                                     Number must be in the range 1 to 65535.
                                     Name must be an IANA_SVC_NAME.
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   x-kubernetes-int-or-string: true
                                 protocol:
                                   description: |-
@@ -6723,18 +6939,24 @@ spec:
                                 Number of seconds after the container has started before liveness probes are initiated.
                                 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             periodSeconds:
                               description: |-
                                 How often (in seconds) to perform the probe.
                                 Default to 10 seconds. Minimum value is 1.
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             successThreshold:
                               description: |-
                                 Minimum consecutive successes for the probe to be considered successful after having failed.
                                 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                             tcpSocket:
                               description: TCPSocket specifies a connection to a TCP
@@ -6752,6 +6974,8 @@ spec:
                                     Number or name of the port to access on the container.
                                     Number must be in the range 1 to 65535.
                                     Name must be an IANA_SVC_NAME.
+                                  maximum: 2147483647
+                                  minimum: -2147483648
                                   x-kubernetes-int-or-string: true
                               required:
                                 - port
@@ -6769,6 +6993,8 @@ spec:
                                 This is a beta field and requires enabling ProbeTerminationGracePeriod feature gate.
                                 Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.
                               format: int64
+                              maximum: 9223372036854774784
+                              minimum: -9223372036854774784
                               type: integer
                             timeoutSeconds:
                               description: |-
@@ -6776,6 +7002,8 @@ spec:
                                 Defaults to 1 second. Minimum value is 1.
                                 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
                               format: int32
+                              maximum: 2147483647
+                              minimum: -2147483648
                               type: integer
                           type: object
                         terminationGracePeriodSeconds:
@@ -6822,6 +7050,8 @@ spec:
                                   it is not set, which means tolerate the taint forever (do not evict). Zero and
                                   negative values will be treated as 0 (evict immediately) by the system.
                                 format: int64
+                                maximum: 9223372036854774784
+                                minimum: -9223372036854774784
                                 type: integer
                               value:
                                 description: |-
@@ -6925,6 +7155,8 @@ spec:
                                   to topologies that satisfy it.
                                   It's a required field. Default value is 1 and 0 is not allowed.
                                 format: int32
+                                maximum: 2147483647
+                                minimum: -2147483648
                                 type: integer
                               minDomains:
                                 description: |-
@@ -6948,6 +7180,8 @@ spec:
                                   because computed skew will be 3(3 - 0) if new Pod is scheduled to any of the three zones,
                                   it will violate MaxSkew.
                                 format: int32
+                                maximum: 2147483647
+                                minimum: -2147483648
                                 type: integer
                               nodeAffinityPolicy:
                                 description: |-
@@ -7217,6 +7451,8 @@ spec:
                                 PodSecurityContext, the value specified in SecurityContext takes precedence.
                                 Note that this field cannot be set when spec.os.name is windows.
                               format: int64
+                              maximum: 9223372036854774784
+                              minimum: -9223372036854774784
                               type: integer
                             runAsNonRoot:
                               description: |-
@@ -7235,6 +7471,8 @@ spec:
                                 PodSecurityContext, the value specified in SecurityContext takes precedence.
                                 Note that this field cannot be set when spec.os.name is windows.
                               format: int64
+                              maximum: 9223372036854774784
+                              minimum: -9223372036854774784
                               type: integer
                             seLinuxOptions:
                               description: |-
@@ -7354,6 +7592,48 @@ spec:
                             Additional labels to add to the Service object metadata.
                             If the same label is present on `Gateway.spec.infrastructure.labels`, the `Gateway` takes precedence.
                           type: object
+                        ipFamilies:
+                          description: |-
+                            IPFamilies is the list of IP families (IPv4 and/or IPv6) assigned to the Service,
+                            in order of preference. If unset, the cluster's default is used. See
+                            https://kubernetes.io/docs/concepts/services-networking/dual-stack/
+                            This field is only honored for Services that allocate a cluster IP, and the
+                            families requested here must be configured on the cluster.
+
+                            Kubernetes does not allow the first family to change on an existing Service:
+                            the second family can be added or dropped, but a change to the first one,
+                            including setting it on a Gateway whose Service took a different cluster
+                            default, is rejected. The proxy Service then stops being updated, and so do
+                            the resources applied after it, such as the Deployment. To change the first
+                            family, delete the proxy Service or recreate the Gateway; either gives the
+                            Service new cluster and LoadBalancer addresses.
+
+                            Note: This feature is experimental and subject to breaking changes in future releases.
+                          items:
+                            description: |-
+                              IPFamily represents the IP Family (IPv4 or IPv6). This type is used
+                              to express the family of an IP expressed by a type (e.g. service.spec.ipFamilies).
+                            enum:
+                              - IPv4
+                              - IPv6
+                            type: string
+                          maxItems: 2
+                          type: array
+                          x-kubernetes-list-type: atomic
+                        ipFamilyPolicy:
+                          description: |-
+                            IPFamilyPolicy represents the dual-stack preference of the Service.
+                            `SingleStack` allocates one family, `PreferDualStack` allocates two when the
+                            cluster has dual-stack configured and falls back to one when it does not, and
+                            `RequireDualStack` fails allocation unless two families are available.
+                            If unset, the cluster's default is used.
+
+                            Note: This feature is experimental and subject to breaking changes in future releases.
+                          enum:
+                            - SingleStack
+                            - PreferDualStack
+                            - RequireDualStack
+                          type: string
                         loadBalancerClass:
                           description: |-
                             LoadBalancerClass is the class of the load balancer implementation this Service belongs to.
